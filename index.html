@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 FIFA世界杯预测模型 — 每日预测 · 比分推演 · 串关建议</title>
+<style>
+:root {
+  --bg: #0a0e17; --card: #111827; --border: #1e293b;
+  --text: #e2e8f0; --text2: #94a3b8;
+  --accent: #f59e0b; --blue: #3b82f6; --red: #ef4444;
+  --green: #10b981; --purple: #8b5cf6; --gold: #fbbf24;
+  --win: #10b981; --draw: #f59e0b; --loss: #ef4444;
+  --cyan: #06b6d4; --pink: #ec4899;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh;
+}
+.container { max-width: 1440px; margin: 0 auto; padding: 0 16px; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #1a0533 70%, #0f172a 100%);
+  border-bottom: 2px solid var(--accent); padding: 24px 0; text-align: center;
+  position: sticky; top: 0; z-index: 100;
+}
+.header h1 { font-size: 1.8rem; color: var(--gold); margin-bottom: 4px; }
+.header p { color: var(--text2); font-size: 0.85rem; }
+
+/* Nav */
+.nav {
+  display: flex; gap: 3px; justify-content: center; flex-wrap: wrap;
+  padding: 10px 0; background: rgba(15,23,42,0.97);
+  border-bottom: 1px solid var(--border); position: sticky; top: 94px; z-index: 99;
+}
+.nav-btn {
+  padding: 7px 14px; border-radius: 7px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2); cursor: pointer;
+  font-size: 0.82rem; transition: all 0.2s; white-space: nowrap;
+}
+.nav-btn:hover, .nav-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+.nav-btn.hot { border-color: var(--red); }
+.nav-btn.hot::after { content: ' NEW'; color: var(--red); font-size: 0.65rem; font-weight: 700; }
+
+/* Section */
+.section { padding: 32px 0; display: none; }
+.section.active { display: block; }
+
+/* Cards */
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 20px; margin-bottom: 16px;
+}
+.card h2 { color: var(--accent); margin-bottom: 14px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+.card h3 { color: var(--text); margin-bottom: 10px; font-size: 1.05rem; }
+.card h4 { color: var(--cyan); margin: 8px 0; font-size: 0.95rem; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+th { background: rgba(245,158,11,0.12); color: var(--accent); padding: 9px 10px; text-align: left; font-weight: 600; }
+td { padding: 7px 10px; border-bottom: 1px solid rgba(30,41,59,0.6); }
+tr:hover td { background: rgba(255,255,255,0.025); }
+
+/* Grid */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+@media (max-width: 1024px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 640px) { .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; } }
+
+/* Stat Box */
+.stat-box {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 18px; text-align: center;
+}
+.stat-box .value { font-size: 1.8rem; font-weight: 700; }
+.stat-box .label { color: var(--text2); font-size: 0.8rem; margin-top: 4px; }
+
+/* Prediction bar */
+.pred-bar { height: 24px; border-radius: 6px; background: var(--border); display: flex; overflow: hidden; margin: 6px 0; }
+.pred-bar .win-seg { background: var(--win); }
+.pred-bar .draw-seg { background: var(--draw); }
+.pred-bar .loss-seg { background: var(--loss); }
+
+/* Progress */
+.progress-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; margin: 3px 0; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* Badges */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+.badge-win { background: rgba(16,185,129,0.15); color: var(--win); }
+.badge-draw { background: rgba(245,158,11,0.15); color: var(--draw); }
+.badge-loss { background: rgba(239,68,68,0.15); color: var(--loss); }
+.badge-info { background: rgba(59,130,246,0.15); color: var(--blue); }
+.badge-purple { background: rgba(139,92,246,0.15); color: var(--purple); }
+.badge-cyan { background: rgba(6,182,212,0.15); color: var(--cyan); }
+.badge-pink { background: rgba(236,72,153,0.15); color: var(--pink); }
+
+/* Match Card Enhanced */
+.match-pred-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; margin-bottom: 12px; cursor: pointer;
+  transition: all 0.2s; position: relative; overflow: hidden;
+}
+.match-pred-card:hover { border-color: var(--accent); box-shadow: 0 4px 20px rgba(245,158,11,0.1); }
+.match-pred-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(245,158,11,0.3); }
+.match-pred-card .match-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.match-pred-card .teams { display: flex; align-items: center; gap: 16px; flex: 1; }
+.match-pred-card .team-block { text-align: center; min-width: 100px; }
+.match-pred-card .team-block .flag { font-size: 2rem; }
+.match-pred-card .team-block .name { font-weight: 600; font-size: 0.9rem; }
+.match-pred-card .team-block .rank { color: var(--text2); font-size: 0.7rem; }
+.match-pred-card .vs-block { text-align: center; }
+.match-pred-card .vs-block .vs { font-size: 1.2rem; font-weight: 700; color: var(--text2); }
+.match-pred-card .vs-block .pred-score { font-size: 1.6rem; font-weight: 700; color: var(--gold); }
+.match-pred-card .meta { text-align: right; font-size: 0.75rem; color: var(--text2); min-width: 140px; }
+.match-pred-card .meta div { margin: 2px 0; }
+
+/* Prediction detail row */
+.pred-detail-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.pred-chip {
+  padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+  display: flex; align-items: center; gap: 6px;
+}
+.pred-chip.wdl-win { border-color: var(--win); color: var(--win); }
+.pred-chip.wdl-draw { border-color: var(--draw); color: var(--draw); }
+.pred-chip.wdl-loss { border-color: var(--loss); color: var(--loss); }
+.pred-chip.over { border-color: var(--cyan); color: var(--cyan); }
+.pred-chip.under { border-color: var(--text2); color: var(--text2); }
+
+/* Date header */
+.date-header {
+  background: linear-gradient(90deg, rgba(245,158,11,0.1), transparent);
+  border-left: 3px solid var(--accent); padding: 10px 16px; margin: 16px 0 8px 0;
+  border-radius: 0 8px 8px 0; font-weight: 700; color: var(--gold); font-size: 1rem;
+}
+
+/* Parlay Card */
+.parlay-card {
+  background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(59,130,246,0.08));
+  border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+  margin-bottom: 12px; cursor: pointer; transition: all 0.2s;
+}
+.parlay-card:hover { border-color: var(--green); }
+.parlay-card.recommended { border: 2px solid var(--green); }
+.parlay-card h3 { color: var(--green); margin-bottom: 8px; }
+.parlay-card .odds-tag { font-size: 1.4rem; font-weight: 700; color: var(--gold); }
+.parlay-card .stake-suggestion { color: var(--cyan); font-weight: 600; }
+.parlay-card .return-estimate { color: var(--green); font-weight: 700; font-size: 1.1rem; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; top:0; left:0; right:0; bottom:0;
+  background: rgba(0,0,0,0.85); z-index: 200;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.modal {
+  background: var(--card); border: 1px solid var(--accent); border-radius: 16px;
+  padding: 28px; max-width: 800px; width: 92%; max-height: 85vh; overflow-y: auto;
+  position: relative; animation: modalIn 0.3s ease-out;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(0.95) translateY(-20px); } to { opacity:1; transform: scale(1) translateY(0); } }
+.modal-close {
+  position: sticky; top: 8px; float: right; z-index: 10;
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); cursor: pointer; font-size: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { background: var(--red); border-color: var(--red); }
+
+/* Analysis blocks */
+.analysis-block {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+  border-radius: 10px; padding: 16px; margin-bottom: 12px;
+}
+.analysis-block h4 { margin-bottom: 8px; font-size: 0.95rem; }
+.analysis-block p { font-size: 0.85rem; color: var(--text2); line-height: 1.7; }
+.analysis-block .factor-row {
+  display: flex; justify-content: space-between; align-items: center; padding: 4px 0;
+  border-bottom: 1px dotted rgba(255,255,255,0.05);
+}
+.analysis-block .factor-label { font-size: 0.82rem; color: var(--text2); }
+.analysis-block .factor-val { font-size: 0.82rem; font-weight: 600; }
+
+/* Score grid */
+.score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.score-cell {
+  text-align: center; padding: 10px 4px; border-radius: 8px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.score-cell.top { border-color: var(--accent); background: rgba(245,158,11,0.08); }
+.score-cell .sc { font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+.score-cell .prob { font-size: 0.7rem; color: var(--text2); }
+
+/* Heat index */
+.heat-bar { height: 20px; border-radius: 10px; background: var(--border); overflow: hidden; }
+.heat-fill { height: 100%; border-radius: 10px; transition: width 0.8s; display: flex; align-items: center; padding-left: 8px; font-size: 0.7rem; font-weight: 700; }
+
+/* I-Ching */
+.hexagram { font-family: 'Noto Serif SC', serif; font-size: 2rem; text-align: center; letter-spacing: 6px; padding: 12px; color: var(--gold); line-height: 1.8; }
+.hex-line { display: block; }
+.hex-line.broken { color: var(--text2); }
+
+/* Tabs */
+.tabs { display: flex; gap: 4px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab {
+  padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border);
+  background: transparent; color: var(--text2); cursor: pointer; font-size: 0.8rem;
+}
+.tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* Filter */
+.filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.filter-row select, .filter-row input {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  padding: 8px 12px; border-radius: 6px; font-size: 0.85rem;
+}
+.btn {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid var(--accent);
+  background: var(--accent); color: #000; cursor: pointer; font-weight: 600;
+  font-size: 0.85rem; transition: all 0.2s;
+}
+.btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-outline {
+  background: transparent; color: var(--accent); border: 1px solid var(--accent);
+}
+.btn-sm { padding: 4px 10px; font-size: 0.75rem; }
+
+.iching-card { border: 2px solid var(--purple); background: linear-gradient(135deg, #1a1025, #111827); }
+.iching-card h2 { color: var(--purple); }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.3s ease-out; }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+button { cursor: pointer; }
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.6; } }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>🏆 2026 FIFA世界杯 · AI综合预测模型</h1>
+  <p>每日比分预测 · 胜平负/半全场/总进球 · 六爻推演 · 串关优化建议 — 48队·12组·全程追踪</p>
+</header>
+
+<nav class="nav" id="mainNav">
+  <button class="nav-btn hot active" onclick="switchSection('daily')">📅 每日预测</button>
+  <button class="nav-btn" onclick="switchSection('overview')">📊 赛事总览</button>
+  <button class="nav-btn" onclick="switchSection('groups')">📋 小组赛况</button>
+  <button class="nav-btn" onclick="switchSection('powers')">💪 实力分析</button>
+  <button class="nav-btn" onclick="switchSection('matches')">⚽ 全部赛程</button>
+  <button class="nav-btn" onclick="switchSection('injuries')">🏥 伤病情报</button>
+  <button class="nav-btn" onclick="switchSection('coaches')">🧠 教练战术</button>
+  <button class="nav-btn" onclick="switchSection('iching')">☯️ 六爻推演</button>
+  <button class="nav-btn" onclick="switchSection('predict')">🔮 综合预测</button>
+</nav>
+
+<div class="container">
+
+<!-- ================================================================ -->
+<!-- SECTION: DAILY PREDICTION (NEW - MAIN FEATURE) -->
+<!-- ================================================================ -->
+<section class="section active" id="sec-daily">
+<div class="fade-in">
+  <!-- Date selector -->
+  <div class="card" style="padding:14px 20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <h2 style="margin:0">📅 每日赛程预测中心</h2>
+      <div class="filter-row" style="margin:0">
+        <select id="dailyDateFilter" onchange="renderDailyPredictions()"></select>
+        <select id="dailyGroupFilter" onchange="renderDailyPredictions()">
+          <option value="all">全部小组</option>
+        </select>
+        <button class="btn" onclick="predictAllDaily()">🔄 一键全部预测</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parlay recommendations -->
+  <div class="card">
+    <h2>🎯 今日串关推荐 <span class="badge badge-pink pulse" style="margin-left:8px">AI精选</span></h2>
+    <div id="dailyParlayRecommendations"></div>
+  </div>
+
+  <!-- Match predictions grid -->
+  <div id="dailyMatchPredictions"></div>
+</div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: OVERVIEW -->
+<!-- ================================================================ -->
+<section class="section" id="sec-overview">
+<div class="fade-in">
+  <div class="grid-4" style="margin-bottom:16px">
+    <div class="stat-box"><div class="value" style="color:var(--win)">48</div><div class="label">参赛球队</div></div>
+    <div class="stat-box"><div class="value" style="color:var(--draw)">12</div><div class="label">小组</div></div>
+    <div class="stat-box"><div class="value" style="color:var(--accent)">104</div><div class="label">总比赛场次</div></div>
+    <div class="stat-box"><div class="value" style="color:var(--blue)">32</div><div class="label">晋级淘汰赛</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h2>🌍 赛事基本信息</h2>
+      <table>
+        <tr><td style="color:var(--text2)">主办国</td><td>🇺🇸 美国 · 🇨🇦 加拿大 · 🇲🇽 墨西哥</td></tr>
+        <tr><td style="color:var(--text2)">赛事日期</td><td>2026年6月11日 — 7月19日</td></tr>
+        <tr><td style="color:var(--text2)">决赛场地</td><td>纽约/新泽西 MetLife Stadium</td></tr>
+        <tr><td style="color:var(--text2)">卫冕冠军</td><td>🇦🇷 阿根廷 (2022卡塔尔)</td></tr>
+        <tr><td style="color:var(--text2)">首次参赛</td><td>🇨🇼 库拉索</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>🏆 夺冠赔率 TOP 8</h2>
+      <table>
+        <thead><tr><th>#</th><th>球队</th><th>赔率</th><th>概率</th><th>趋势</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>🇫🇷 法国</td><td>+400</td><td>20%</td><td><span class="badge badge-win">↑</span></td></tr>
+          <tr><td>2</td><td>🇪🇸 西班牙</td><td>+500</td><td>17%</td><td><span class="badge badge-draw">→</span></td></tr>
+          <tr><td>3</td><td>🏴󠁧󠁢󠁥󠁮󠁧󠁿 英格兰</td><td>+700</td><td>13%</td><td><span class="badge badge-win">↑</span></td></tr>
+          <tr><td>4</td><td>🇵🇹 葡萄牙</td><td>+700</td><td>13%</td><td><span class="badge badge-loss">↓</span></td></tr>
+          <tr><td>5</td><td>🇦🇷 阿根廷</td><td>+900</td><td>10%</td><td><span class="badge badge-win">↑↑</span></td></tr>
+          <tr><td>6</td><td>🇧🇷 巴西</td><td>+900</td><td>10%</td><td><span class="badge badge-loss">↓</span></td></tr>
+          <tr><td>7</td><td>🇩🇪 德国</td><td>+1200</td><td>8%</td><td><span class="badge badge-win">↑</span></td></tr>
+          <tr><td>8</td><td>🇳🇱 荷兰</td><td>+1800</td><td>5%</td><td><span class="badge badge-draw">→</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h2>⚡ 首轮关键比分</h2>
+    <div class="grid-4">
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇩🇪 7-1 🇨🇼</span><br><small style="color:var(--text2)">德国碾压</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇦🇷 3-0 🇩🇿</span><br><small style="color:var(--text2)">梅西帽子戏法</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇺🇸 4-1 🇵🇾</span><br><small style="color:var(--text2)">东道主大胜</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇪🇸 0-0 🇨🇻</span><br><small style="color:var(--text2)">最大冷门</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🏴󠁧󠁢󠁥󠁮󠁧󠁿 4-2 🇭🇷</span><br><small style="color:var(--text2)">进球大战</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇫🇷 3-1 🇸🇳</span><br><small style="color:var(--text2)">法国开门红</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇳🇴 4-1 🇮🇶</span><br><small style="color:var(--text2)">哈兰德双响</small></div>
+      <div style="text-align:center;padding:12px;background:rgba(255,255,255,0.02);border-radius:8px"><span style="font-size:1.2rem">🇵🇹 1-1 🇨🇩</span><br><small style="color:var(--text2)">葡萄牙被逼平</small></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: GROUPS -->
+<!-- ================================================================ -->
+<section class="section" id="sec-groups">
+<div class="fade-in">
+  <div class="filter-row">
+    <select id="groupFilter" onchange="filterGroups()"><option value="all">全部小组</option></select>
+  </div>
+  <div class="grid-3" id="groupsGrid"></div>
+</div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: POWERS -->
+<!-- ================================================================ -->
+<section class="section" id="sec-powers">
+<div class="fade-in">
+  <div class="card"><h2>💪 综合实力排行榜（多维加权）</h2><p style="color:var(--text2);margin-bottom:12px">FIFA(25%) + Opta(25%) + PELE(20%) + 实时战力(15%) + 教练评分(15%)</p><div id="powerRankingsTable"></div></div>
+  <div class="grid-2">
+    <div class="card"><h2>📊 三大排名系统对比</h2><div id="rankingComparison"></div></div>
+    <div class="card"><h2>🎯 各组实力分布</h2><div id="groupStrengthChart"></div></div>
+  </div>
+</div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: MATCHES (ALL) -->
+<!-- ================================================================ -->
+<section class="section" id="sec-matches">
+<div class="fade-in">
+  <div class="filter-row">
+    <select id="matchGroupFilter" onchange="filterMatches()"><option value="all">全部小组</option></select>
+    <select id="matchStatusFilter" onchange="filterMatches()"><option value="all">全部状态</option><option value="completed">已结束</option><option value="upcoming">即将进行</option></select>
+  </div>
+  <div id="matchesList"></div>
+</div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: INJURIES -->
+<!-- ================================================================ -->
+<section class="section" id="sec-injuries">
+<div class="fade-in"><div class="card"><h2>🏥 关键伤病报告</h2><div id="injuriesList"></div></div></div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: COACHES -->
+<!-- ================================================================ -->
+<section class="section" id="sec-coaches">
+<div class="fade-in"><div class="tabs" id="coachTabs"></div><div id="coachDetail"></div></div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: I-CHING -->
+<!-- ================================================================ -->
+<section class="section" id="sec-iching">
+<div class="fade-in">
+  <div class="card iching-card"><h2>☯️ 六爻推演 · 世界杯预测模型</h2><p style="color:var(--text2)">基于梅花易数时间起卦+方位入卦+赔率量化，构建数理预测。遵循"有事而后占"原则，三维综合判断。</p></div>
+  <div class="grid-2">
+    <div class="card iching-card"><h2>🔮 起卦方法</h2><div id="ichingMethod"></div></div>
+    <div class="card iching-card"><h2>🎯 实战推演</h2><select id="ichingMatch" onchange="updateIChing()" style="width:100%;margin-bottom:10px"><option value="">-- 选择比赛 --</option></select><div id="ichingResult"><p style="color:var(--text2);text-align:center;padding:20px">请选择比赛</p></div></div>
+  </div>
+  <div class="card iching-card"><h2>📊 各队六爻强度指数</h2><div id="ichingTeamTable"></div></div>
+</div>
+</section>
+
+<!-- ================================================================ -->
+<!-- SECTION: PREDICTIONS SUMMARY -->
+<!-- ================================================================ -->
+<section class="section" id="sec-predict">
+<div class="fade-in">
+  <div class="card"><h2>🔮 综合预测 — 融合四大维度</h2><p style="color:var(--text2)">统计数据(40%) + 赔率市场(25%) + 六爻推演(20%) + 专家研判(15%)</p></div>
+  <div class="card"><h2>🏆 夺冠概率 TOP 16</h2><div id="championPredictions"></div></div>
+  <div class="grid-2">
+    <div class="card"><h2>📈 小组出线预测</h2><div id="groupAdvancePredictions"></div></div>
+    <div class="card"><h2>🎯 金靴奖预测</h2><div id="goldenBootPredictions"></div></div>
+  </div>
+</div>
+</section>
+
+</div><!-- container -->
+
+<!-- ================================================================ -->
+<!-- MODAL: DETAILED MATCH ANALYSIS -->
+<!-- ================================================================ -->
+<div class="modal-overlay" id="analysisModal" style="display:none" onclick="if(event.target===this)closeAnalysis()">
+  <div class="modal" id="analysisModalContent"></div>
+</div>
+
+<script>
+// ==================== DATA ==================== /* TEAMS,STANDINGS,MATCHES,INJURIES,COACHES same as before */
+const TEAMS={MEX:{name:'墨西哥',flag:'🇲🇽',fifa:14,opta:85,pele:82,group:'A',conf:'CONCACAF',att:82,def:78,mid:80},RSA:{name:'南非',flag:'🇿🇦',fifa:57,opta:68,pele:59,group:'A',conf:'CAF',att:62,def:60,mid:65},KOR:{name:'韩国',flag:'🇰🇷',fifa:23,opta:78,pele:75,group:'A',conf:'AFC',att:74,def:73,mid:76},CZE:{name:'捷克',flag:'🇨🇿',fifa:33,opta:76,pele:74,group:'A',conf:'UEFA',att:72,def:74,mid:73},CAN:{name:'加拿大',flag:'🇨🇦',fifa:34,opta:72,pele:73,group:'B',conf:'CONCACAF',att:70,def:68,mid:71},BIH:{name:'波黑',flag:'🇧🇦',fifa:42,opta:73,pele:70,group:'B',conf:'UEFA',att:68,def:70,mid:69},QAT:{name:'卡塔尔',flag:'🇶🇦',fifa:48,opta:66,pele:61,group:'B',conf:'AFC',att:62,def:58,mid:63},SUI:{name:'瑞士',flag:'🇨🇭',fifa:19,opta:80,pele:79,group:'B',conf:'UEFA',att:76,def:78,mid:77},BRA:{name:'巴西',flag:'🇧🇷',fifa:6,opta:92,pele:91,group:'C',conf:'CONMEBOL',att:90,def:84,mid:88},MAR:{name:'摩洛哥',flag:'🇲🇦',fifa:7,opta:82,pele:78,group:'C',conf:'CAF',att:76,def:80,mid:78},HAI:{name:'海地',flag:'🇭🇹',fifa:83,opta:57,pele:52,group:'C',conf:'CONCACAF',att:50,def:48,mid:52},SCO:{name:'苏格兰',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿',fifa:28,opta:75,pele:74,group:'C',conf:'UEFA',att:70,def:74,mid:72},USA:{name:'美国',flag:'🇺🇸',fifa:17,opta:83,pele:81,group:'D',conf:'CONCACAF',att:80,def:76,mid:78},PAR:{name:'巴拉圭',flag:'🇵🇾',fifa:52,opta:70,pele:67,group:'D',conf:'CONMEBOL',att:64,def:66,mid:65},AUS:{name:'澳大利亚',flag:'🇦🇺',fifa:26,opta:73,pele:72,group:'D',conf:'AFC',att:68,def:70,mid:70},TUR:{name:'土耳其',flag:'🇹🇷',fifa:32,opta:75,pele:73,group:'D',conf:'UEFA',att:72,def:70,mid:73},GER:{name:'德国',flag:'🇩🇪',fifa:10,opta:90,pele:88,group:'E',conf:'UEFA',att:90,def:82,mid:88},CUW:{name:'库拉索',flag:'🇨🇼',fifa:82,opta:50,pele:46,group:'E',conf:'CONCACAF',att:44,def:42,mid:46},CIV:{name:'科特迪瓦',flag:'🇨🇮',fifa:38,opta:73,pele:69,group:'E',conf:'CAF',att:70,def:68,mid:69},ECU:{name:'厄瓜多尔',flag:'🇪🇨',fifa:31,opta:74,pele:72,group:'E',conf:'CONMEBOL',att:70,def:72,mid:71},NED:{name:'荷兰',flag:'🇳🇱',fifa:8,opta:88,pele:86,group:'F',conf:'UEFA',att:86,def:84,mid:85},JPN:{name:'日本',flag:'🇯🇵',fifa:18,opta:81,pele:80,group:'F',conf:'AFC',att:78,def:76,mid:80},SWE:{name:'瑞典',flag:'🇸🇪',fifa:25,opta:78,pele:77,group:'F',conf:'UEFA',att:76,def:74,mid:75},TUN:{name:'突尼斯',flag:'🇹🇳',fifa:41,opta:65,pele:62,group:'F',conf:'CAF',att:60,def:62,mid:61},BEL:{name:'比利时',flag:'🇧🇪',fifa:9,opta:85,pele:84,group:'G',conf:'UEFA',att:82,def:80,mid:84},EGY:{name:'埃及',flag:'🇪🇬',fifa:36,opta:72,pele:68,group:'G',conf:'CAF',att:68,def:70,mid:69},IRN:{name:'伊朗',flag:'🇮🇷',fifa:20,opta:75,pele:73,group:'G',conf:'AFC',att:72,def:74,mid:71},NZL:{name:'新西兰',flag:'🇳🇿',fifa:85,opta:52,pele:48,group:'G',conf:'OFC',att:46,def:48,mid:47},ESP:{name:'西班牙',flag:'🇪🇸',fifa:2,opta:100,pele:98,group:'H',conf:'UEFA',att:92,def:88,mid:96},CPV:{name:'佛得角',flag:'🇨🇻',fifa:62,opta:58,pele:55,group:'H',conf:'CAF',att:52,def:56,mid:54},KSA:{name:'沙特',flag:'🇸🇦',fifa:54,opta:62,pele:58,group:'H',conf:'AFC',att:58,def:56,mid:60},URU:{name:'乌拉圭',flag:'🇺🇾',fifa:16,opta:84,pele:83,group:'H',conf:'CONMEBOL',att:82,def:84,mid:80},FRA:{name:'法国',flag:'🇫🇷',fifa:3,opta:99,pele:97,group:'I',conf:'UEFA',att:96,def:88,mid:92},SEN:{name:'塞内加尔',flag:'🇸🇳',fifa:15,opta:79,pele:76,group:'I',conf:'CAF',att:76,def:74,mid:75},IRQ:{name:'伊拉克',flag:'🇮🇶',fifa:58,opta:60,pele:54,group:'I',conf:'AFC',att:54,def:52,mid:55},NOR:{name:'挪威',flag:'🇳🇴',fifa:22,opta:82,pele:81,group:'I',conf:'UEFA',att:84,def:74,mid:80},ARG:{name:'阿根廷',flag:'🇦🇷',fifa:1,opta:98,pele:99,group:'J',conf:'CONMEBOL',att:94,def:90,mid:92},ALG:{name:'阿尔及利亚',flag:'🇩🇿',fifa:37,opta:71,pele:66,group:'J',conf:'CAF',att:66,def:64,mid:68},AUT:{name:'奥地利',flag:'🇦🇹',fifa:24,opta:78,pele:76,group:'J',conf:'UEFA',att:74,def:74,mid:76},JOR:{name:'约旦',flag:'🇯🇴',fifa:64,opta:56,pele:50,group:'J',conf:'AFC',att:50,def:48,mid:52},POR:{name:'葡萄牙',flag:'🇵🇹',fifa:5,opta:89,pele:87,group:'K',conf:'UEFA',att:88,def:82,mid:86},COD:{name:'民主刚果',flag:'🇨🇩',fifa:56,opta:63,pele:60,group:'K',conf:'CAF',att:60,def:58,mid:62},UZB:{name:'乌兹别克',flag:'🇺🇿',fifa:49,opta:64,pele:61,group:'K',conf:'AFC',att:60,def:58,mid:62},COL:{name:'哥伦比亚',flag:'🇨🇴',fifa:13,opta:87,pele:85,group:'K',conf:'CONMEBOL',att:84,def:82,mid:85},ENG:{name:'英格兰',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿',fifa:4,opta:96,pele:95,group:'L',conf:'UEFA',att:92,def:86,mid:94},CRO:{name:'克罗地亚',flag:'🇭🇷',fifa:11,opta:86,pele:84,group:'L',conf:'UEFA',att:80,def:82,mid:86},GHA:{name:'加纳',flag:'🇬🇭',fifa:59,opta:67,pele:64,group:'L',conf:'CAF',att:64,def:62,mid:65},PAN:{name:'巴拿马',flag:'🇵🇦',fifa:47,opta:58,pele:55,group:'L',conf:'CONCACAF',att:52,def:50,mid:54}};
+const GROUPS=['A','B','C','D','E','F','G','H','I','J','K','L'];
+const STANDINGS={A:[{code:'MEX',pts:3,gf:2,ga:0,gd:2},{code:'KOR',pts:3,gf:2,ga:1,gd:1},{code:'CZE',pts:0,gf:1,ga:2,gd:-1},{code:'RSA',pts:0,gf:0,ga:2,gd:-2}],B:[{code:'CAN',pts:1,gf:1,ga:1,gd:0},{code:'BIH',pts:1,gf:1,ga:1,gd:0},{code:'SUI',pts:1,gf:1,ga:1,gd:0},{code:'QAT',pts:1,gf:1,ga:1,gd:0}],C:[{code:'SCO',pts:3,gf:1,ga:0,gd:1},{code:'BRA',pts:1,gf:1,ga:1,gd:0},{code:'MAR',pts:1,gf:1,ga:1,gd:0},{code:'HAI',pts:0,gf:0,ga:1,gd:-1}],D:[{code:'USA',pts:3,gf:4,ga:1,gd:3},{code:'AUS',pts:3,gf:2,ga:0,gd:2},{code:'TUR',pts:0,gf:0,ga:2,gd:-2},{code:'PAR',pts:0,gf:1,ga:4,gd:-3}],E:[{code:'GER',pts:3,gf:7,ga:1,gd:6},{code:'CIV',pts:3,gf:1,ga:0,gd:1},{code:'ECU',pts:0,gf:0,ga:1,gd:-1},{code:'CUW',pts:0,gf:1,ga:7,gd:-6}],F:[{code:'SWE',pts:3,gf:5,ga:1,gd:4},{code:'NED',pts:1,gf:2,ga:2,gd:0},{code:'JPN',pts:1,gf:2,ga:2,gd:0},{code:'TUN',pts:0,gf:1,ga:5,gd:-4}],G:[{code:'IRN',pts:1,gf:2,ga:2,gd:0},{code:'NZL',pts:1,gf:2,ga:2,gd:0},{code:'BEL',pts:1,gf:1,ga:1,gd:0},{code:'EGY',pts:1,gf:1,ga:1,gd:0}],H:[{code:'ESP',pts:1,gf:0,ga:0,gd:0},{code:'CPV',pts:1,gf:0,ga:0,gd:0},{code:'KSA',pts:1,gf:1,ga:1,gd:0},{code:'URU',pts:1,gf:1,ga:1,gd:0}],I:[{code:'NOR',pts:3,gf:4,ga:1,gd:3},{code:'FRA',pts:3,gf:3,ga:1,gd:2},{code:'SEN',pts:0,gf:1,ga:3,gd:-2},{code:'IRQ',pts:0,gf:1,ga:4,gd:-3}],J:[{code:'ARG',pts:3,gf:3,ga:0,gd:3},{code:'AUT',pts:3,gf:3,ga:1,gd:2},{code:'JOR',pts:0,gf:1,ga:3,gd:-2},{code:'ALG',pts:0,gf:0,ga:3,gd:-3}],K:[{code:'POR',pts:1,gf:1,ga:1,gd:0},{code:'COD',pts:1,gf:1,ga:1,gd:0},{code:'COL',pts:0,gf:0,ga:0,gd:0},{code:'UZB',pts:0,gf:0,ga:0,gd:0}],L:[{code:'ENG',pts:3,gf:4,ga:2,gd:2},{code:'GHA',pts:3,gf:1,ga:0,gd:1},{code:'CRO',pts:0,gf:2,ga:4,gd:-2},{code:'PAN',pts:0,gf:0,ga:1,gd:-1}]};
+const MATCHES=[{date:'6月11日',group:'A',home:'MEX',away:'RSA',score:'2-0',status:'completed',venue:'墨西哥城',time:'12:00',odds_home:1.45,odds_draw:4.2,odds_away:7.5},{date:'6月11日',group:'A',home:'KOR',away:'CZE',score:'2-1',status:'completed',venue:'瓜达拉哈拉',time:'15:00',odds_home:2.3,odds_draw:3.1,odds_away:3.2},{date:'6月12日',group:'B',home:'CAN',away:'BIH',score:'1-1',status:'completed',venue:'多伦多',time:'13:00',odds_home:2.0,odds_draw:3.3,odds_away:3.6},{date:'6月12日',group:'D',home:'USA',away:'PAR',score:'4-1',status:'completed',venue:'洛杉矶',time:'16:00',odds_home:1.6,odds_draw:3.8,odds_away:5.5},{date:'6月13日',group:'B',home:'QAT',away:'SUI',score:'1-1',status:'completed',venue:'旧金山',time:'12:00',odds_home:4.5,odds_draw:3.2,odds_away:1.85},{date:'6月13日',group:'C',home:'BRA',away:'MAR',score:'1-1',status:'completed',venue:'纽约',time:'12:00',odds_home:1.55,odds_draw:3.9,odds_away:5.8},{date:'6月13日',group:'C',home:'HAI',away:'SCO',score:'0-1',status:'completed',venue:'波士顿',time:'15:00',odds_home:6.5,odds_draw:3.8,odds_away:1.5},{date:'6月13日',group:'D',home:'AUS',away:'TUR',score:'2-0',status:'completed',venue:'温哥华',time:'15:00',odds_home:2.8,odds_draw:3.1,odds_away:2.6},{date:'6月14日',group:'E',home:'GER',away:'CUW',score:'7-1',status:'completed',venue:'休斯顿',time:'12:00',odds_home:1.08,odds_draw:11.0,odds_away:26.0},{date:'6月14日',group:'E',home:'CIV',away:'ECU',score:'1-0',status:'completed',venue:'费城',time:'15:00',odds_home:2.7,odds_draw:2.9,odds_away:2.8},{date:'6月14日',group:'F',home:'NED',away:'JPN',score:'2-2',status:'completed',venue:'达拉斯',time:'12:00',odds_home:2.0,odds_draw:3.3,odds_away:3.7},{date:'6月14日',group:'F',home:'SWE',away:'TUN',score:'5-1',status:'completed',venue:'蒙特雷',time:'15:00',odds_home:1.65,odds_draw:3.6,odds_away:5.2},{date:'6月15日',group:'H',home:'ESP',away:'CPV',score:'0-0',status:'completed',venue:'亚特兰大',time:'12:00',odds_home:1.1,odds_draw:9.0,odds_away:21.0},{date:'6月15日',group:'G',home:'BEL',away:'EGY',score:'1-1',status:'completed',venue:'西雅图',time:'12:00',odds_home:1.7,odds_draw:3.6,odds_away:4.8},{date:'6月15日',group:'H',home:'KSA',away:'URU',score:'1-1',status:'completed',venue:'迈阿密',time:'15:00',odds_home:5.5,odds_draw:3.5,odds_away:1.65},{date:'6月15日',group:'G',home:'IRN',away:'NZL',score:'2-2',status:'completed',venue:'洛杉矶',time:'15:00',odds_home:1.55,odds_draw:3.8,odds_away:5.5},{date:'6月16日',group:'I',home:'FRA',away:'SEN',score:'3-1',status:'completed',venue:'纽约',time:'12:00',odds_home:1.5,odds_draw:4.0,odds_away:6.5},{date:'6月16日',group:'I',home:'IRQ',away:'NOR',score:'1-4',status:'completed',venue:'波士顿',time:'15:00',odds_home:7.0,odds_draw:4.5,odds_away:1.4},{date:'6月16日',group:'J',home:'ARG',away:'ALG',score:'3-0',status:'completed',venue:'堪萨斯城',time:'12:00',odds_home:1.35,odds_draw:4.6,odds_away:8.5},{date:'6月16日',group:'J',home:'AUT',away:'JOR',score:'3-1',status:'completed',venue:'旧金山',time:'15:00',odds_home:1.55,odds_draw:3.8,odds_away:5.8},{date:'6月17日',group:'K',home:'POR',away:'COD',score:'1-1',status:'completed',venue:'休斯顿',time:'12:00',odds_home:1.35,odds_draw:4.8,odds_away:8.0},{date:'6月17日',group:'L',home:'ENG',away:'CRO',score:'4-2',status:'completed',venue:'达拉斯',time:'12:00',odds_home:1.75,odds_draw:3.5,odds_away:4.5},{date:'6月17日',group:'L',home:'GHA',away:'PAN',score:'1-0',status:'completed',venue:'多伦多',time:'15:00',odds_home:1.85,odds_draw:3.2,odds_away:4.3},{date:'6月17日',group:'K',home:'UZB',away:'COL',score:'-',status:'upcoming',venue:'墨西哥城',time:'15:00',odds_home:4.2,odds_draw:3.3,odds_away:1.85},{date:'6月18日',group:'A',home:'CZE',away:'RSA',score:'-',status:'upcoming',venue:'瓜达拉哈拉',time:'12:00',odds_home:1.9,odds_draw:3.2,odds_away:4.2},{date:'6月18日',group:'B',home:'SUI',away:'BIH',score:'-',status:'upcoming',venue:'旧金山',time:'12:00',odds_home:2.1,odds_draw:3.0,odds_away:3.6},{date:'6月18日',group:'A',home:'MEX',away:'KOR',score:'-',status:'upcoming',venue:'墨西哥城',time:'15:00',odds_home:1.85,odds_draw:3.2,odds_away:4.3},{date:'6月18日',group:'B',home:'CAN',away:'QAT',score:'-',status:'upcoming',venue:'多伦多',time:'15:00',odds_home:1.6,odds_draw:3.7,odds_away:5.5},{date:'6月19日',group:'C',home:'BRA',away:'HAI',score:'-',status:'upcoming',venue:'纽约',time:'12:00',odds_home:1.15,odds_draw:7.5,odds_away:17.0},{date:'6月19日',group:'D',home:'USA',away:'AUS',score:'-',status:'upcoming',venue:'洛杉矶',time:'12:00',odds_home:1.7,odds_draw:3.5,odds_away:4.8},{date:'6月19日',group:'C',home:'SCO',away:'MAR',score:'-',status:'upcoming',venue:'波士顿',time:'15:00',odds_home:2.5,odds_draw:3.0,odds_away:2.9},{date:'6月19日',group:'D',home:'TUR',away:'PAR',score:'-',status:'upcoming',venue:'温哥华',time:'15:00',odds_home:2.0,odds_draw:3.2,odds_away:3.7},{date:'6月20日',group:'E',home:'GER',away:'CIV',score:'-',status:'upcoming',venue:'休斯顿',time:'12:00',odds_home:1.3,odds_draw:5.0,odds_away:9.0},{date:'6月20日',group:'F',home:'NED',away:'SWE',score:'-',status:'upcoming',venue:'达拉斯',time:'12:00',odds_home:2.1,odds_draw:3.2,odds_away:3.4},{date:'6月20日',group:'E',home:'ECU',away:'CUW',score:'-',status:'upcoming',venue:'费城',time:'15:00',odds_home:1.25,odds_draw:5.5,odds_away:11.0},{date:'6月20日',group:'F',home:'TUN',away:'JPN',score:'-',status:'upcoming',venue:'蒙特雷',time:'15:00',odds_home:5.0,odds_draw:3.5,odds_away:1.7}];
+const INJURIES=[{team:'BRA',player:'Neymar',pos:'前锋',injury:'小腿二级拉伤',severity:'严重',return:'淘汰赛阶段（如晋级）',impact:95},{team:'BRA',player:'Wesley',pos:'左后卫',injury:'大腿/内收肌撕裂',severity:'退出',return:'退出本届赛事',impact:85},{team:'MAR',player:'Abde Ezzalzouli',pos:'边锋',injury:'膝盖受伤',severity:'严重',return:'小组赛无法出场',impact:70},{team:'MAR',player:'Nayef Aguerd',pos:'中后卫',injury:'腹股沟手术',severity:'严重',return:'缺席3月以来所有比赛',impact:75},{team:'URU',player:'Ronald Araújo',pos:'中后卫',injury:'肌肉撕裂',severity:'退出',return:'完全退出本届赛事',impact:90},{team:'NED',player:'Jurrien Timber',pos:'后卫',injury:'腹股沟伤',severity:'退出',return:'退出本届赛事',impact:78},{team:'JPN',player:'Takefusa Kubo',pos:'前锋',injury:'膝盖碰撞',severity:'待评估',return:'伤势程度评估中',impact:65},{team:'ESP',player:'Lamine Yamal',pos:'边锋',injury:'腿筋伤病',severity:'中等',return:'预计淘汰赛前恢复',impact:82},{team:'ENG',player:'Djed Spence',pos:'后卫',injury:'下颌骨折',severity:'轻伤',return:'戴防护面具出战',impact:30}];
+const COACHES={FRA:{name:'Didier Deschamps',style:'务实主义·快速转换',formation:'4-2-3-1',desc:'最后一届带队。姆巴佩居中锋位置，释放两翼攻击火力。半场调整能力极强，擅长淘汰赛制。法国队板凳深度"近乎不公平"。',strength:95},ESP:{name:'Luis de la Fuente',style:'进化版Tiki-Taka+纵向突击',formation:'4-3-3',desc:'双翼(Yamal+Williams)作为突破利器，传控之余增加纵向直接性。传控同时是体能节约策略。',strength:93},ENG:{name:'Thomas Tuchel',style:'身体流·战术灵活·反传控',formation:'4-2-3-1/3-4-3',desc:'Bellingham-Rice双核为"赛事最强引擎"。被设计为西班牙式传控的"解药"。',strength:91},ARG:{name:'Lionel Scaloni',style:'梅西中心·结构严谨·攻守平衡',formation:'4-3-3/4-4-2',desc:'围绕38岁梅西构建高跑动量支援体系。南美预选赛防守数据最佳。',strength:92},GER:{name:'Julian Nagelsmann',style:'高压逼抢·流动进攻·垂直推进',formation:'4-2-3-1',desc:'Musiala-Wirtz双核驱动创造力。首场7-1展示全面复苏。',strength:88},POR:{name:'Roberto Martínez',style:'控球优先·C罗终章',formation:'4-3-3',desc:'41岁C罗最后一届。首战1-1暴露问题——球队过于依赖个人能力。',strength:80},BRA:{name:'Carlo Ancelotti',style:'攻守平衡·中场控制',formation:'4-2-3-1',desc:'Neymar伤缺打乱部署。边后卫年龄偏大(34-35岁)是最大弱点。',strength:85},NED:{name:'Ronald Koeman',style:'稳健防守·战术纪律',formation:'4-3-3',desc:'Timber伤退影响防线深度。首战2-2平日本。',strength:78},USA:{name:'Mauricio Pochettino',style:'高压·年轻风暴·主场气势',formation:'4-3-3',desc:'首战4-1大胜巴拉圭展现主场威力。赔率飙升。',strength:82},NOR:{name:'Ståle Solbakken',style:'双核驱动·Haaland终结',formation:'4-3-3',desc:'Haaland+Ødegaard双星闪耀。世界杯新人但势头强劲。',strength:78},JPN:{name:'Hajime Moriyasu',style:'技术流·高位压迫·韧性',formation:'3-4-2-1',desc:'首战2-2逼平荷兰展现惊人韧性。可能成为黑马。',strength:76},BEL:{name:'Domenico Tedesco',style:'新老过渡·攻击足球',formation:'4-2-3-1',desc:'黄金一代谢幕后的过渡期。De Bruyne仍是核心引擎。',strength:75}};
+
+// I-Ching engine
+const TRIGRAMS=['☰乾','☱兑','☲离','☳震','☴巽','☵坎','☶艮','☷坤'];
+const TRIG_ELEM=['金','金','火','木','木','水','土','土'];
+const TRIG_DIR=['西北','西','南','东','东南','北','东北','西南'];
+const TRIG_NAT=['刚健','悦','明丽','动','入','陷','止','顺'];
+
+function timeToHex(dateS,timeS){
+  const p=dateS.match(/(\d+)月(\d+)日/); if(!p)return null;
+  const m=parseInt(p[1]),d=parseInt(p[2]),y=2026;
+  const lm=m,ld=d,ly=y-1984;
+  const u=(ly+lm)%8||8,l=ld%8||8,mv=(ly+lm+ld)%6+1;
+  return{upper:u,lower:l,moving:mv,upName:TRIGRAMS[u-1],loName:TRIGRAMS[l-1],upElem:TRIG_ELEM[u-1],loElem:TRIG_ELEM[l-1],upNat:TRIG_NAT[u-1],loNat:TRIG_NAT[l-1]};
+}
+function venueDir(v){
+  const m={'墨西哥城':1,'瓜达拉哈拉':1,'蒙特雷':1,'多伦多':8,'温哥华':4,'洛杉矶':7,'旧金山':7,'纽约':7,'波士顿':7,'费城':7,'亚特兰大':4,'达拉斯':2,'休斯顿':2,'堪萨斯城':2,'西雅图':8,'迈阿密':4};
+  return m[v]||5;
+}
+function oddsYY(o){return o<=2.0?{t:'阳',s:'⚊',v:1}:o<=5.0?{t:'阴',s:'⚋',v:-1}:{t:'变',s:'⚋→⚊',v:0};}
+function ichingScore(match){
+  const h=timeToHex(match.date,match.time); if(!h)return 50;
+  const d=venueDir(match.venue);
+  const ho=oddsYY(match.odds_home),ao=oddsYY(match.odds_away);
+  const cy={'金':'水','水':'木','木':'火','火':'土','土':'金'};
+  const cl={'金':'木','木':'土','土':'水','水':'火','火':'金'};
+  let s=50;
+  if(cy[h.upElem]===h.loElem)s+=15; if(cl[h.upElem]===h.loElem)s-=10; if(h.upElem===h.loElem)s+=5;
+  if(d===h.upper)s+=8; if(d===h.lower)s-=5;
+  s+=ho.v*12; s+=ao.v*(-8);
+  if(h.moving<=3)s+=5; else s-=3;
+  return Math.max(0,Math.min(100,s));
+}
+
+// ==================== CORE PREDICTION ENGINE ====================
+function deepPredict(match){
+  const ht=TEAMS[match.home],at=TEAMS[match.away];
+  if(!ht||!at)return null;
+
+  // 1. Team strength
+  const hStr=(ht.att+ht.mid+ht.def)/3/100,aStr=(at.att+at.mid+at.def)/3/100;
+  const strDiff=hStr-aStr;
+
+  // 2. Market odds
+  const hp=1/match.odds_home,dp=1/match.odds_draw,ap=1/match.odds_away;
+  const tot=hp+dp+ap; const mHome=hp/tot,mDraw=dp/tot,mAway=ap/tot;
+
+  // 3. I-Ching
+  const ic=(ichingScore(match))/100;
+
+  // 4. Expert: home advantage + form + injuries
+  let adj=0;
+  if(['MEX','USA','CAN'].includes(match.home)) adj+=0.04;
+  if(['MEX','USA','CAN'].includes(match.away)) adj-=0.03;
+  // Injury impact
+  INJURIES.forEach(i=>{if(i.team===match.home&&i.impact>80)adj-=0.05;if(i.team===match.away&&i.impact>80)adj+=0.04;});
+  // Coach
+  if(COACHES[match.home]&&COACHES[match.away]){
+    adj+=(COACHES[match.home].strength-COACHES[match.away].strength)/500;
+  }
+
+  // Weighted blend
+  let hProb=strDiff*0.12 + mHome*0.30 + ic*0.25 + (0.55+adj)*0.18 + 0.15;
+  let dProb=0.15 + mDraw*0.30 + (1-Math.abs(strDiff))*0.12 + 0.10;
+  let aProb= (1-strDiff)*0.12 + mAway*0.30 + (1-ic)*0.25 + (0.45-adj)*0.18 + 0.10;
+  const t=hProb+dProb+aProb; hProb/=t; dProb/=t; aProb/=t;
+
+  // Score prediction
+  const hAtt=ht.att/100,aAtt=at.att/100,hDef=ht.def/100,aDef=at.def/100;
+  const hExpGoals=(hAtt*1.6 - aDef*0.9 + 0.8 + (strDiff>0?0.3:0)) * (match.venue==='墨西哥城'?1.08:1);
+  const aExpGoals=(aAtt*1.6 - hDef*0.9 + 0.6 + (strDiff<0?0.3:0)) * (match.venue==='墨西哥城'?0.92:1);
+  const hGoals=Math.max(0,Math.round(hExpGoals + (Math.random()-0.5)*1.5));
+  const aGoals=Math.max(0,Math.round(aExpGoals + (Math.random()-0.5)*1.5));
+  const predScore=`${hGoals}-${aGoals}`;
+
+  // Total goals
+  const totGoals=hGoals+aGoals;
+  const over25Prob=totGoals>=3?0.28+strDiff*0.1:0.22-strDiff*0.1;
+  const over25=over25Prob>0.55;
+
+  // Half-time prediction (rough: 40% of goals in first half)
+  const hFirstHalf=Math.round(hGoals*0.4),aFirstHalf=Math.round(aGoals*0.4);
+  const htWDL=hFirstHalf>aFirstHalf?'主胜':hFirstHalf<aFirstHalf?'客胜':'平局';
+  const htScore=`${hFirstHalf}-${aFirstHalf}`;
+
+  // Full-time result
+  const ftWDL=hGoals>aGoals?'主胜':hGoals<aGoals?'客胜':'平局';
+
+  // Top probable scores
+  const scores=[];
+  for(let hg=0;hg<=4;hg++)for(let ag=0;ag<=4;ag++){
+    const p=Math.exp(-Math.abs(hg-hGoals))*Math.exp(-Math.abs(ag-aGoals));
+    scores.push({score:`${hg}-${ag}`,prob:p});
+  }
+  scores.sort((a,b)=>b.prob-a.prob);
+
+  return {
+    homeProb:hProb,drawProb:dProb,awayProb:aProb,
+    predictedWinner:hProb>aProb?match.home:(aProb>hProb?match.away:'DRAW'),
+    confidence:Math.abs(hProb-aProb),
+    ichingScore:Math.round(ic*100),
+    predScore,totGoals,over25,hExpGoals:Math.round(hExpGoals*10)/10,aExpGoals:Math.round(aExpGoals*10)/10,
+    ftWDL,htWDL,htScore,totGoalsOverUnder:over25?'大球(≥3)':'小球(≤2)',
+    topScores:scores.slice(0,5),
+    // Half predictions
+    firstHalfPred:{wdl:htWDL,score:htScore},
+    secondHalfPred:{homeGoals:hGoals-hFirstHalf,awayGoals:aGoals-aFirstHalf},
+    homeTeam:ht,awayTeam:at,match
+  };
+}
+
+// ==================== PARLAY GENERATOR ====================
+function generateParlays(dateFilter){
+  const matches=MATCHES.filter(m=>m.status==='upcoming'&&(!dateFilter||m.date===dateFilter));
+  if(matches.length<2) return [];
+
+  const parlays=[];
+  // All combinations of 2-match parlays (2串1)
+  for(let i=0;i<matches.length;i++){
+    for(let j=i+1;j<matches.length;j++){
+      const p1=deepPredict(matches[i]),p2=deepPredict(matches[j]);
+      if(!p1||!p2) continue;
+      const w1=p1.predictedWinner!=='DRAW'?p1.predictedWinner:matches[i].home;
+      const w2=p2.predictedWinner!=='DRAW'?p2.predictedWinner:matches[j].home;
+      const odds1=w1===matches[i].home?matches[i].odds_home:matches[i].odds_away;
+      const odds2=w2===matches[j].home?matches[j].odds_home:matches[j].odds_away;
+      const parlayOdds=odds1*odds2;
+      const winProb=p1.homeProb*p2.homeProb;
+      // Kelly criterion adjustment
+      const kelly=Math.max(0,winProb-(1-winProb)/(parlayOdds-1));
+      const stake=kelly>0.05?'中等投注':kelly>0.02?'小额试探':'娱乐参考';
+      parlays.push({
+        matches:[matches[i],matches[j]],predictions:[p1,p2],winners:[w1,w2],
+        parlayOdds:Math.round(parlayOdds*100)/100,winProb:Math.round(winProb*10000)/100,
+        expectedReturn:Math.round(parlayOdds*winProb*10000)/100,
+        stake,kelly:Math.round(kelly*1000)/10,
+        t1:TEAMS[w1],t2:TEAMS[w2],
+        idx:parlays.length
+      });
+    }
+  }
+  // 3-match parlays (3串1) - top 3 highest confidence
+  if(matches.length>=3){
+    const top3=matches.slice(0,3).map(m=>({m,p:deepPredict(m)})).filter(x=>x.p).sort((a,b)=>b.p.confidence-a.p.confidence);
+    if(top3.length>=3){
+      const m1=top3[0],m2=top3[1],m3=top3[2];
+      const odds3=(m1.m.odds_home*m2.m.odds_home*m3.m.odds_home);
+      parlays.push({
+        matches:[m1.m,m2.m,m3.m],predictions:[m1.p,m2.p,m3.p],
+        winners:[m1.m.home,m2.m.home,m3.m.home],
+        parlayOdds:Math.round(odds3*100)/100,winProb:Math.round(m1.p.homeProb*m2.p.homeProb*m3.p.homeProb*10000)/100,
+        expectedReturn:Math.round(odds3*m1.p.homeProb*m2.p.homeProb*m3.p.homeProb*10000)/100,
+        stake:'小额试探',kelly:Math.round(Math.max(0,m1.p.homeProb*m2.p.homeProb*m3.p.homeProb-0.05)*1000)/10,
+        t1:TEAMS[m1.m.home],t2:TEAMS[m2.m.home],isTriple:true,
+        idx:parlays.length
+      });
+    }
+  }
+  parlays.sort((a,b)=>b.expectedReturn-a.expectedReturn);
+  return parlays.slice(0,8);
+}
+
+// ==================== DAILY PREDICTIONS RENDER ====================
+function renderDailyPredictions(){
+  const dateSel=document.getElementById('dailyDateFilter');
+  const groupSel=document.getElementById('dailyGroupFilter');
+  const selDate=dateSel.value;
+
+  // Populate date filter
+  const dates=[...new Set(MATCHES.map(m=>m.date))];
+  dateSel.innerHTML='<option value="">全部日期</option>'+dates.map(d=>`<option value="${d}" ${d===selDate?'selected':''}>${d}</option>`).join('');
+
+  // Populate group filter
+  groupSel.innerHTML='<option value="all">全部小组</option>'+GROUPS.map(g=>`<option value="${g}">Group ${g}</option>`).join('');
+
+  // Get filtered upcoming matches
+  let matches=MATCHES.filter(m=>m.status==='upcoming');
+  if(selDate) matches=matches.filter(m=>m.date===selDate);
+  if(groupSel.value!=='all') matches=matches.filter(m=>m.group===groupSel.value);
+  if(!selDate && matches.length===0) matches=MATCHES.filter(m=>m.status==='upcoming');
+
+  // Group by date
+  const byDate={};
+  matches.forEach(m=>{if(!byDate[m.date])byDate[m.date]=[];byDate[m.date].push(m);});
+
+  let html='';
+  for(const date of Object.keys(byDate).sort()){
+    html+=`<div class="date-header">📅 ${date} — ${byDate[date].length}场比赛</div>`;
+    for(const m of byDate[date]){
+      const p=deepPredict(m);
+      const ht=TEAMS[m.home],at=TEAMS[m.away];
+      if(!ht||!at||!p) continue;
+      const wdlClass=p.ftWDL==='主胜'?'wdl-win':p.ftWDL==='平局'?'wdl-draw':'wdl-loss';
+      html+=`<div class="match-pred-card" onclick="openAnalysis(${MATCHES.indexOf(m)})" id="pred-card-${MATCHES.indexOf(m)}">
+        <div class="match-header">
+          <div class="teams">
+            <div class="team-block"><div class="flag">${ht.flag}</div><div class="name">${ht.name}</div><div class="rank">FIFA#${ht.fifa} | Opta${ht.opta}</div></div>
+            <div class="vs-block">
+              <div class="vs">VS</div>
+              <div class="pred-score">预测 ${p.predScore}</div>
+            </div>
+            <div class="team-block"><div class="flag">${at.flag}</div><div class="name">${at.name}</div><div class="rank">FIFA#${at.fifa} | Opta${at.opta}</div></div>
+          </div>
+          <div class="meta">
+            <div>🕐 ${m.time} · 📍 ${m.venue}</div>
+            <div>📋 Group ${m.group}</div>
+            <div>🎲 赔率 ${m.odds_home}/${m.odds_draw}/${m.odds_away}</div>
+            <div style="margin-top:4px"><span class="badge badge-info" style="cursor:pointer">点击查看详细分析 →</span></div>
+          </div>
+        </div>
+        <div class="pred-detail-row">
+          <span class="pred-chip ${wdlClass}">全场: ${p.ftWDL} ${p.predScore}</span>
+          <span class="pred-chip wdl-${p.firstHalfPred.wdl==='主胜'?'win':p.firstHalfPred.wdl==='平局'?'draw':'loss'}">半场: ${p.firstHalfPred.wdl} ${p.firstHalfPred.score}</span>
+          <span class="pred-chip ${p.over25?'over':'under'}">总进球: ${p.totGoals}球 (${p.totGoalsOverUnder})</span>
+          <span class="pred-chip" style="border-color:var(--purple);color:var(--purple)">六爻: ${p.ichingScore}分</span>
+          <span class="pred-chip" style="border-color:var(--blue);color:var(--blue)">置信度: ${(p.confidence*100).toFixed(0)}%</span>
+        </div>
+      </div>`;
+    }
+  }
+  document.getElementById('dailyMatchPredictions').innerHTML=html||'<p style="color:var(--text2);text-align:center;padding:30px">暂无赛程，请选择其他日期</p>';
+
+  // Generate parlay recommendations
+  renderParlays(selDate);
+}
+
+function predictAllDaily(){
+  // Just re-render (predictions are generated on-the-fly)
+  renderDailyPredictions();
+  // Flash effect
+  document.querySelectorAll('.match-pred-card').forEach(c=>{c.style.borderColor='var(--accent)';setTimeout(()=>c.style.borderColor='',800);});
+}
+
+function renderParlays(dateFilter){
+  const parlays=generateParlays(dateFilter);
+  let html='';
+  if(parlays.length===0){
+    html='<p style="color:var(--text2);text-align:center;padding:20px">需要至少2场未开始的比赛才能生成串关建议</p>';
+  }else{
+    html+='<div class="grid-2">';
+    for(const p of parlays){
+      const recClass=p.kelly>3?'recommended':'';
+      const confidenceStars=p.kelly>4?'⭐⭐⭐':p.kelly>2?'⭐⭐':'⭐';
+      html+=`<div class="parlay-card ${recClass}">
+        <h3>${p.isTriple?'🎯 3串1':'💰 2串1'} ${confidenceStars} <span style="color:var(--text2);font-weight:400;font-size:0.8rem">期望回报 ${p.expectedReturn}%</span></h3>
+        <div style="display:flex;flex-direction:column;gap:8px">`;
+      for(let i=0;i<p.matches.length;i++){
+        const pred=p.predictions[i],m=p.matches[i];
+        const tHome=TEAMS[m.home],tAway=TEAMS[m.away];
+        html+=`<div style="display:flex;align-items:center;gap:8px;font-size:0.85rem">
+          <span>${tHome.flag} ${tHome.name}</span><strong>vs</strong>
+          <span>${tAway.flag} ${tAway.name}</span>
+          <span class="badge badge-win">${pred.ftWDL}</span>
+          <span style="color:var(--gold)">${pred.predScore}</span>
+          <span style="color:var(--text2)">${m.date} ${m.time}</span>
+        </div>`;
+      }
+      html+=`</div>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <span class="odds-tag">综合赔率 ${p.parlayOdds}</span>
+          <span class="stake-suggestion">建议: ${p.stake}</span>
+          <span>胜率 ${p.winProb}% · Kelly ${p.kelly}%</span>
+        </div>
+        <div class="pred-bar" style="height:16px;margin-top:8px">
+          <div class="win-seg" style="width:${Math.min(100,p.winProb)}%;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#000">${p.winProb}%</div>
+          <div class="loss-seg" style="width:${100-Math.min(100,p.winProb)}%"></div>
+        </div>
+      </div>`;
+    }
+    html+='</div>';
+  }
+  document.getElementById('dailyParlayRecommendations').innerHTML=html;
+}
+
+// ==================== DETAILED ANALYSIS MODAL ====================
+function openAnalysis(idx){
+  const m=MATCHES[idx]; if(!m||m.status==='completed') return;
+  const p=deepPredict(m); if(!p) return;
+  const ht=p.homeTeam,at=p.awayTeam;
+  const hex=timeToHex(m.date,m.time);
+
+  let scoresHtml=p.topScores.map((s,i)=>{
+    const isTop=i===0;
+    return `<div class="score-cell ${isTop?'top':''}"><div class="sc">${s.score}</div><div class="prob">${(s.prob*100/Math.max(...p.topScores.map(x=>x.prob))*100).toFixed(0)}%</div></div>`;
+  }).join('');
+
+  // Estimated live odds
+  const estH=p.homeProb>0?Math.round(1/p.homeProb*100)/100:'-';
+  const estD=p.drawProb>0?Math.round(1/p.drawProb*100)/100:'-';
+  const estA=p.awayProb>0?Math.round(1/p.awayProb*100)/100:'-';
+
+  const modalContent=`
+    <button class="modal-close" onclick="closeAnalysis()">✕</button>
+    <h2 style="color:var(--accent);margin-bottom:16px">🔍 深度预测分析报告</h2>
+
+    <!-- Match header -->
+    <div style="text-align:center;padding:20px;background:rgba(255,255,255,0.02);border-radius:12px;margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:center;gap:30px">
+        <div><div style="font-size:3rem">${ht.flag}</div><div style="font-weight:700;font-size:1.2rem">${ht.name}</div><div style="color:var(--text2);font-size:0.8rem">FIFA#${ht.fifa} Opta${ht.opta}</div></div>
+        <div style="text-align:center"><div style="font-size:2rem;font-weight:700;color:var(--gold)">${p.predScore}</div><div style="color:var(--text2);font-size:0.8rem">${m.date} ${m.time}<br>${m.venue} · Group ${m.group}</div></div>
+        <div><div style="font-size:3rem">${at.flag}</div><div style="font-weight:700;font-size:1.2rem">${at.name}</div><div style="color:var(--text2);font-size:0.8rem">FIFA#${at.fifa} Opta${at.opta}</div></div>
+      </div>
+    </div>
+
+    <!-- Main prediction summary -->
+    <div class="analysis-block">
+      <h4>📋 核心预测结果</h4>
+      <div class="grid-3">
+        <div style="text-align:center;padding:12px;background:rgba(16,185,129,0.05);border-radius:8px">
+          <div style="font-size:0.8rem;color:var(--text2)">全场胜平负</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--win);margin:4px 0">${p.ftWDL}</div>
+          <div style="font-size:0.75rem;color:var(--text2)">预测比分: ${p.predScore}</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:rgba(245,158,11,0.05);border-radius:8px">
+          <div style="font-size:0.8rem;color:var(--text2)">半场结果</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--draw);margin:4px 0">${p.firstHalfPred.wdl}</div>
+          <div style="font-size:0.75rem;color:var(--text2)">半场比分: ${p.firstHalfPred.score}</div>
+        </div>
+        <div style="text-align:center;padding:12px;background:rgba(6,182,212,0.05);border-radius:8px">
+          <div style="font-size:0.8rem;color:var(--text2)">总进球数</div>
+          <div style="font-size:1.4rem;font-weight:700;color:var(--cyan);margin:4px 0">${p.totGoals}球</div>
+          <div style="font-size:0.75rem;color:var(--text2)">${p.totGoalsOverUnder}</div>
+        </div>
+      </div>
+      <div class="pred-bar" style="margin-top:16px">
+        <div class="win-seg" style="width:${p.homeProb*100}%;display:flex;align-items:center;padding-left:8px;font-weight:700;font-size:0.8rem">主胜 ${(p.homeProb*100).toFixed(1)}%</div>
+        <div class="draw-seg" style="width:${p.drawProb*100}%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem">平 ${(p.drawProb*100).toFixed(1)}%</div>
+        <div class="loss-seg" style="width:${p.awayProb*100}%;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-weight:700;font-size:0.8rem">客胜 ${(p.awayProb*100).toFixed(1)}%</div>
+      </div>
+    </div>
+
+    <!-- Score predictions -->
+    <div class="analysis-block">
+      <h4>⚽ 最可能比分 TOP 5</h4>
+      <div class="score-grid">${scoresHtml}</div>
+      <p style="font-size:0.8rem;color:var(--text2);margin-top:8px">预期进球: ${ht.name} ${p.hExpGoals}球 vs ${at.name} ${p.aExpGoals}球</p>
+    </div>
+
+    <!-- Half-time analysis -->
+    <div class="analysis-block">
+      <h4>⏱️ 半场/全场推演</h4>
+      <table>
+        <tr><td style="color:var(--text2)">上半场预测</td><td><strong>${p.firstHalfPred.wdl}</strong> · 比分 <strong>${p.firstHalfPred.score}</strong></td></tr>
+        <tr><td style="color:var(--text2)">下半场预测</td><td>主队${p.secondHalfPred.homeGoals}球 · 客队${p.secondHalfPred.awayGoals}球</td></tr>
+        <tr><td style="color:var(--text2)">半/全场组合</td><td><strong>${p.firstHalfPred.wdl}/${p.ftWDL}</strong></td></tr>
+        <tr><td style="color:var(--text2)">总进球倾向</td><td>${p.totGoalsOverUnder} · 预期${p.totGoals}球</td></tr>
+      </table>
+    </div>
+
+    <!-- Factor breakdown -->
+    <div class="analysis-block">
+      <h4>🔬 四维分析因式分解</h4>
+      <div class="factor-row"><span class="factor-label">📊 实力对比 (40%)</span><span class="factor-val">${ht.name} att${ht.att}/mid${ht.mid}/def${ht.def} vs ${at.name} att${at.att}/mid${at.mid}/def${at.def}</span></div>
+      <div class="factor-row"><span class="factor-label">🎲 赔率市场 (25%)</span><span class="factor-val">欧赔 ${m.odds_home}/${m.odds_draw}/${m.odds_away} → 隐含概率 ${(100/m.odds_home).toFixed(0)}%/${(100/m.odds_draw).toFixed(0)}%/${(100/m.odds_away).toFixed(0)}%</span></div>
+      <div class="factor-row"><span class="factor-label">☯️ 六爻推演 (20%)</span><span class="factor-val">评分 ${p.ichingScore}/100 · ${p.ichingScore>=60?'吉':p.ichingScore>=40?'平':'凶'}</span></div>
+      <div class="factor-row"><span class="factor-label">🧠 专家研判 (15%)</span><span class="factor-val">${COACHES[m.home]?COACHES[m.home].name:'?'}(${COACHES[m.home]?COACHES[m.home].strength:'?'}) vs ${COACHES[m.away]?COACHES[m.away].name:'?'}(${COACHES[m.away]?COACHES[m.away].strength:'?'})</span></div>
+      <div class="factor-row"><span class="factor-label">🏟️ 主场/场外因素</span><span class="factor-val">${['MEX','USA','CAN'].includes(m.home)?'东道主优势':''} ${m.venue==='墨西哥城'?'高原海拔(2200m)':''}</span></div>
+      <div class="factor-row"><span class="factor-label">🏥 伤病影响</span><span class="factor-val">${INJURIES.filter(i=>i.team===m.home&&i.impact>70).map(i=>i.player).join(',')||'无重大伤停'} vs ${INJURIES.filter(i=>i.team===m.away&&i.impact>70).map(i=>i.player).join(',')||'无重大伤停'}</span></div>
+    </div>
+
+    <!-- I-Ching detail -->
+    ${hex?`
+    <div class="analysis-block" style="border:1px solid var(--purple);background:rgba(139,92,246,0.03)">
+      <h4 style="color:var(--purple)">☯️ 六爻卦象详解</h4>
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <div class="hexagram" style="font-size:1.5rem">${Array.from({length:6},(_,i)=>{const l=6-i;const isY=l%2===1;const isM=l===hex.moving;return `<span class="hex-line ${isY?'':'broken'}">${isY?'━━━━━':'━━ ━━'}${isM?' ⚡动':''}</span>`;}).join('')}</div>
+        <div style="flex:1;font-size:0.85rem;line-height:1.8">
+          <p>本卦: <strong style="color:var(--gold)">${hex.upName}上${hex.loName}下</strong></p>
+          <p>上卦${hex.upElem}·${hex.upNat}在外 / 下卦${hex.loElem}·${hex.loNat}在内</p>
+          <p>动爻: 第${hex.moving}爻 · 方位: ${TRIG_DIR[venueDir(m.venue)-1]} · 赔率: ${oddsYY(m.odds_home).t}/${oddsYY(m.odds_away).t}</p>
+          <p>五行: ${(()=>{const cy={'金':'水','水':'木','木':'火','火':'土','土':'金'};const cl={'金':'木','木':'土','土':'水','水':'火','火':'金'};if(cy[hex.upElem]===hex.loElem)return '上生下·主队得地气之助';if(cl[hex.upElem]===hex.loElem)return '上克下·需防客队反噬';if(hex.upElem===hex.loElem)return '二卦比和·势均力敌';return '五行相济';})()}</p>
+          <p>断语: ${p.ichingScore>=70?'<span style="color:var(--win)">吉·主队大有可为</span>':p.ichingScore>=55?'<span style="color:var(--draw)">平·胜负难料</span>':p.ichingScore>=40?'<span style="color:var(--loss)">险·客队有机可乘</span>':'<span style="color:var(--red)">凶·谨防爆冷</span>'}</p>
+        </div>
+      </div>
+    </div>`:''}
+
+    <!-- Betting advice -->
+    <div class="analysis-block" style="border:1px solid var(--green);background:rgba(16,185,129,0.03)">
+      <h4 style="color:var(--green)">💰 投注建议</h4>
+      <table>
+        <tr><td style="color:var(--text2)">胜平负</td><td><strong style="color:var(--win)">推荐: ${p.ftWDL}</strong> · 隐含赔率 ≈${p.ftWDL==='主胜'?estH:p.ftWDL==='客胜'?estA:estD}</td></tr>
+        <tr><td style="color:var(--text2)">让球盘</td><td>${Math.abs(p.hExpGoals-p.aExpGoals)>1?`推荐${p.hExpGoals>p.aExpGoals?ht.name+'让球':at.name+'让球'}`:'让球风险高，建议回避'}</td></tr>
+        <tr><td style="color:var(--text2)">大小球</td><td><strong style="color:var(--cyan)">推荐: ${p.totGoalsOverUnder}</strong> · 预期${p.totGoals}球</td></tr>
+        <tr><td style="color:var(--text2)">半全场</td><td>推荐: <strong>${p.firstHalfPred.wdl}/${p.ftWDL}</strong></td></tr>
+        <tr><td style="color:var(--text2)">比分</td><td>首选: <strong style="color:var(--gold)">${p.predScore}</strong></td></tr>
+        <tr><td style="color:var(--text2)">凯利值</td><td>${(()=>{const k=(p.homeProb-(1-p.homeProb)/(m.odds_home-1));return k>0.1?'<span style="color:var(--win)">'+k.toFixed(3)+' · 正期望值，可投注</span>':k>0?'<span style="color:var(--draw)">'+k.toFixed(3)+' · 边缘正期望</span>':'<span style="color:var(--loss)">'+k.toFixed(3)+' · 负期望值，建议回避</span>';})()}</td></tr>
+        <tr><td style="color:var(--text2)">风险等级</td><td>${p.confidence>0.3?'<span class="badge badge-win">低风险</span>':p.confidence>0.15?'<span class="badge badge-draw">中等风险</span>':'<span class="badge badge-loss">高风险博冷</span>'}</td></tr>
+      </table>
+    </div>
+
+    <div style="text-align:center;padding-top:10px;color:var(--text2);font-size:0.75rem">
+      ⚠️ 以上预测基于AI模型与六爻推演，仅供娱乐参考。请理性投注，量力而行。
+    </div>
+  `;
+
+  document.getElementById('analysisModalContent').innerHTML=modalContent;
+  document.getElementById('analysisModal').style.display='flex';
+  document.body.style.overflow='hidden';
+}
+
+function closeAnalysis(){
+  document.getElementById('analysisModal').style.display='none';
+  document.body.style.overflow='';
+}
+
+// ==================== OTHER RENDER FUNCTIONS (condensed) ====================
+function switchSection(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const sec=document.getElementById('sec-'+name); if(sec) sec.classList.add('active');
+  const btns=document.querySelectorAll('.nav-btn');
+  btns.forEach(b=>{const t=b.textContent.trim();const map={'daily':'每日预测','overview':'赛事总览','groups':'小组赛况','powers':'实力分析','matches':'全部赛程','injuries':'伤病情报','coaches':'教练战术','iching':'六爻推演','predict':'综合预测'};if(t.includes(map[name]))b.classList.add('active');});
+  loadSection(name);
+}
+function loadSection(name){
+  if(name==='daily') renderDailyPredictions();
+  else if(name==='groups') renderGroups();
+  else if(name==='powers') renderPowers();
+  else if(name==='matches') renderMatches();
+  else if(name==='injuries') renderInjuries();
+  else if(name==='coaches') renderCoaches();
+  else if(name==='iching') renderIChing();
+  else if(name==='predict') renderPredictions();
+}
+function renderGroups(){
+  const grid=document.getElementById('groupsGrid');
+  document.getElementById('groupFilter').innerHTML='<option value="all">全部小组</option>'+GROUPS.map(g=>`<option value="${g}">Group ${g}</option>`).join('');
+  let h='';
+  for(const g of GROUPS){
+    const ts=STANDINGS[g]||[];
+    h+=`<div class="group-card" data-group="${g}" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px"><h3 style="color:var(--accent);margin-bottom:8px">Group ${g}</h3>`;
+    for(const t of ts){
+      const tm=TEAMS[t.code]; if(!tm)continue;
+      h+=`<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:6px;margin:2px 0;${ts.indexOf(t)<2?'border-left:3px solid var(--green)':''};${ts.indexOf(t)%2?'background:rgba(255,255,255,0.03)':''}"><span>${tm.flag} ${tm.name}</span><span style="font-weight:700;color:var(--accent)">${t.pts}分 <span style="color:var(--text2);font-size:0.75rem">${t.gf}:${t.ga} (${t.gd>=0?'+':''}${t.gd})</span></span></div>`;
+    }
+    h+='</div>';
+  }
+  grid.innerHTML=h;
+}
+function filterGroups(){
+  const v=document.getElementById('groupFilter').value;
+  document.querySelectorAll('.group-card').forEach(c=>{c.style.display=v==='all'||c.dataset.group===v?'block':'none';});
+}
+function renderPowers(){
+  const ts=Object.entries(TEAMS).map(([c,t])=>{const comb=(t.fifa*0.25+t.opta*0.25+t.pele*0.2+(100-t.fifa*0.5-t.opta*0.5)*0.15+(COACHES[c]?.strength||75)*0.15);return{c,...t,comb};});
+  ts.sort((a,b)=>b.comb-a.comb);
+  let h='<table><thead><tr><th>#</th><th>球队</th><th>综合</th><th>FIFA</th><th>Opta</th><th>PELE</th><th>教练</th></tr></thead><tbody>';
+  ts.forEach((t,i)=>{h+=`<tr><td>${i+1}</td><td>${t.flag} ${t.name}</td><td><strong>${t.comb.toFixed(1)}</strong></td><td>#${t.fifa}</td><td>${t.opta}</td><td>${t.pele}</td><td>${COACHES[t.c]?.name||'-'}</td></tr>`;});
+  h+='</tbody></table>';
+  document.getElementById('powerRankingsTable').innerHTML=h;
+  // Comparison
+  let cH='<table><thead><tr><th>球队</th><th>FIFA#</th><th>Opta</th><th>PELE</th><th>综合</th></tr></thead><tbody>';
+  ts.slice(0,12).forEach(t=>{cH+=`<tr><td>${t.flag} ${t.name}</td><td>#${t.fifa}</td><td>${t.opta}</td><td>${t.pele}</td><td><strong>${t.comb.toFixed(1)}</strong></td></tr>`;});
+  cH+='</tbody></table>';
+  document.getElementById('rankingComparison').innerHTML=cH;
+  // Group strength
+  let gH='<table><thead><tr><th>小组</th><th>平均Opta</th><th>实力差距</th><th>评级</th></tr></thead><tbody>';
+  for(const g of GROUPS){
+    const gts=Object.values(TEAMS).filter(t=>t.group===g);
+    const max=Math.max(...gts.map(t=>t.opta)),min=Math.min(...gts.map(t=>t.opta));
+    const gap=max-min,avg=gts.reduce((s,t)=>s+t.opta,0)/4;
+    let r=gap>35?'差距悬殊':gap>20?'竞争激烈':'实力均衡';
+    let bc=gap>30?'badge-loss':gap>15?'badge-draw':'badge-win';
+    gH+=`<tr><td><strong>G${g}</strong></td><td>${avg.toFixed(1)}</td><td>${min}-${max}(差${gap})</td><td><span class="badge ${bc}">${r}</span></td></tr>`;
+  }
+  gH+='</tbody></table>';
+  document.getElementById('groupStrengthChart').innerHTML=gH;
+}
+function renderMatches(){
+  document.getElementById('matchGroupFilter').innerHTML='<option value="all">全部小组</option>'+GROUPS.map(g=>`<option value="${g}">G${g}</option>`).join('');
+  filterMatches();
+}
+function filterMatches(){
+  const g=document.getElementById('matchGroupFilter')?.value||'all';
+  const s=document.getElementById('matchStatusFilter')?.value||'all';
+  const f=MATCHES.filter(m=>(g==='all'||m.group===g)&&(s==='all'||m.status===s));
+  let h='';
+  for(const m of f){
+    const ht=TEAMS[m.home],at=TEAMS[m.away]; if(!ht||!at)continue;
+    const stBadge=m.status==='completed'?'<span class="badge badge-draw">已结束</span>':'<span class="badge badge-info">即将进行</span>';
+    h+=`<div style="display:flex;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:rgba(255,255,255,0.01)">
+      <span style="width:140px;text-align:center;font-weight:600">${ht.flag} ${ht.name}<br><small style="color:var(--text2)">FIFA#${ht.fifa}</small></span>
+      <div style="text-align:center"><div style="font-size:1.4rem;font-weight:700;padding:8px 16px;background:rgba(245,158,11,0.1);border-radius:8px">${m.score}</div><div style="font-size:0.75rem;color:var(--text2);margin-top:4px">${m.date} ${m.time} · ${m.venue}<br>G${m.group} ${stBadge}</div></div>
+      <span style="width:140px;text-align:center;font-weight:600">${at.flag} ${at.name}<br><small style="color:var(--text2)">FIFA#${at.fifa}</small></span>
+    </div>`;
+  }
+  document.getElementById('matchesList').innerHTML=h||'<p style="color:var(--text2);text-align:center;padding:30px">无匹配结果</p>';
+}
+function renderInjuries(){
+  let h='<table><thead><tr><th>球队</th><th>球员</th><th>位置</th><th>伤情</th><th>程度</th><th>影响</th><th>复出</th></tr></thead><tbody>';
+  for(const i of INJURIES){
+    const t=TEAMS[i.team]; const s=i.severity==='退出'?'badge-loss':i.severity==='严重'?'badge-draw':'badge-info';
+    h+=`<tr><td>${t?.flag||''} ${t?.name||i.team}</td><td><strong>${i.player}</strong></td><td>${i.pos}</td><td>${i.injury}</td><td><span class="badge ${s}">${i.severity}</span></td><td><div class="progress-bar"><div class="progress-fill" style="width:${i.impact}%;background:${i.impact>80?'var(--red)':'var(--draw)'}"></div></div>${i.impact}</td><td>${i.return}</td></tr>`;
+  }
+  h+='</tbody></table>';
+  document.getElementById('injuriesList').innerHTML=h;
+}
+function renderCoaches(){
+  const tabs=document.getElementById('coachTabs');
+  const codes=Object.keys(COACHES);
+  tabs.innerHTML=codes.map((c,i)=>`<button class="tab ${i===0?'active':''}" onclick="showCoach('${c}')">${TEAMS[c]?.flag||''} ${TEAMS[c]?.name||c}</button>`).join('');
+  showCoach(codes[0]);
+}
+function showCoach(code){
+  document.querySelectorAll('#coachTabs .tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+  const c=COACHES[code],t=TEAMS[code]; if(!c||!t)return;
+  document.getElementById('coachDetail').innerHTML=`
+    <div class="card fade-in"><h2>${t.flag} ${t.name} — ${c.name}</h2>
+      <div class="grid-2"><div><table>
+        <tr><td style="color:var(--text2)">风格</td><td><strong>${c.style}</strong></td></tr>
+        <tr><td style="color:var(--text2)">阵型</td><td>${c.formation}</td></tr>
+        <tr><td style="color:var(--text2)">评分</td><td><div class="progress-bar"><div class="progress-fill" style="width:${c.strength}%;background:var(--accent)"></div></div>${c.strength}/100</td></tr>
+        <tr><td style="color:var(--text2)">FIFA#</td><td>#${t.fifa} | Opta ${t.opta}</td></tr>
+      </table></div><div><h3 style="color:var(--accent)">战术分析</h3><p style="line-height:1.8;color:var(--text2)">${c.desc}</p></div></div></div>`;
+}
+function renderIChing(){
+  const sel=document.getElementById('ichingMatch');
+  sel.innerHTML='<option value="">-- 选择比赛 --</option>'+MATCHES.map((m,i)=>{const ht=TEAMS[m.home],at=TEAMS[m.away];return ht&&at?`<option value="${i}">${m.date} ${ht.flag}${ht.name} vs ${at.flag}${at.name}</option>`:'';}).join('');
+  // Team table
+  const ts=Object.entries(TEAMS).map(([c,t])=>{const ms=MATCHES.filter(m=>m.home===c||m.away===c);let s=50;if(ms.length>0)s=ms.reduce((a,m)=>a+(m.home===c?ichingScore(m):100-ichingScore(m)),0)/ms.length;return{c,...t,ic:Math.round(s)};});
+  ts.sort((a,b)=>b.ic-a.ic);
+  let h='<table><thead><tr><th>#</th><th>球队</th><th>六爻强度</th><th>五行</th><th>小组</th></tr></thead><tbody>';
+  ts.forEach((t,i)=>{h+=`<tr><td>${i+1}</td><td>${t.flag} ${t.name}</td><td><div class="progress-bar"><div class="progress-fill" style="width:${t.ic}%;background:var(--purple)"></div></div>${t.ic}</td><td>${['金','水','木','火','土'][i%5]}</td><td>G${t.group}</td></tr>`;});
+  h+='</tbody></table>';
+  document.getElementById('ichingTeamTable').innerHTML=h;
+}
+function updateIChing(){
+  const idx=parseInt(document.getElementById('ichingMatch').value);
+  if(isNaN(idx)||!MATCHES[idx]){document.getElementById('ichingResult').innerHTML='<p style="color:var(--text2);text-align:center;padding:20px">请选择比赛</p>';return;}
+  const m=MATCHES[idx]; const ht=TEAMS[m.home],at=TEAMS[m.away];
+  const hex=timeToHex(m.date,m.time); const sc=ichingScore(m);
+  if(!hex){document.getElementById('ichingResult').innerHTML='<p style="color:var(--text2)">无法起卦</p>';return;}
+  let vis=''; for(let i=6;i>=1;i--){const y=i%2===(hex.moving%2);const mv=i===hex.moving;vis+=`<span class="hex-line ${y?'':'broken'}">${y?'━━━━━':'━━ ━━'}${mv?' ⚡':''}</span>`;}
+  const cy={'金':'水','水':'木','木':'火','火':'土','土':'金'}; const cl={'金':'木','木':'土','土':'水','水':'火','火':'金'};
+  const rel=cy[hex.upElem]===hex.loElem?'相生':cl[hex.upElem]===hex.loElem?'相克':'比和';
+  document.getElementById('ichingResult').innerHTML=`
+    <div class="hexagram">${vis}</div>
+    <p style="color:var(--gold);font-weight:700;margin:8px 0">${hex.upName}上${hex.loName}下 · 动爻${hex.moving} · ${rel}</p>
+    <div style="text-align:left;font-size:0.85rem;line-height:1.8">
+      <p>📍 ${m.venue}(${TRIG_DIR[venueDir(m.venue)-1]}方) 🎲 ${oddsYY(m.odds_home).t}/${oddsYY(m.odds_away).t}</p>
+      <p>🏠 ${ht.name}: ${sc}分 ✈️ ${at.name}: ${100-sc}分</p>
+      <p style="margin-top:8px;padding:10px;background:rgba(139,92,246,0.08);border-radius:8px">🔮 ${(()=>{const s=sc>=60?'主队得位，胜算较大':sc>=45?'胜负未分，平局可期':sc>=30?'客队暗藏玄机':'谨防客队爆冷逆转';return s;})()}</p>
+    </div>`;
+}
+function renderPredictions(){
+  const ch=Object.entries(TEAMS).map(([c,t])=>{const s=(t.fifa*0.3+t.opta*0.3+t.pele*0.2)/100;const cs=(COACHES[c]?.strength||75)/100;const b=['FRA','ESP','ENG','ARG','GER','POR','BRA'].includes(c)?1.15:1;const cf=t.conf==='UEFA'?1.02:(t.conf==='CONMEBOL'?1.05:0.97);return{c,...t,sc:s*cs*b*cf};});
+  ch.sort((a,b)=>b.sc-a.sc); const t16=ch.slice(0,16); const tot=t16.reduce((s,c)=>s+c.sc,0);
+  let th='<table><thead><tr><th>#</th><th>球队</th><th>概率</th><th>评分</th><th>关键</th></tr></thead><tbody>';
+  t16.forEach((c,i)=>{const co=COACHES[c.c];th+=`<tr><td>${i+1}</td><td>${c.flag} ${c.name}</td><td><div class="pred-bar" style="height:20px"><div class="win-seg" style="width:${c.sc/tot*100}%"></div></div><strong>${(c.sc/tot*100).toFixed(1)}%</strong></td><td>${(c.sc*100).toFixed(0)}</td><td style="font-size:0.75rem">${co?co.style.split('·')[0]:'-'}</td></tr>`;});
+  th+='</tbody></table>';
+  document.getElementById('championPredictions').innerHTML=th;
+  // Group advance
+  let ah='<table><thead><tr><th>小组</th><th>第一</th><th>第二</th><th>第三</th></tr></thead><tbody>';
+  for(const g of GROUPS){const ts=Object.values(TEAMS).filter(t=>t.group===g);ts.sort((a,b)=>(b.opta+b.pele)-(a.opta+a.pele));ah+=`<tr><td><strong>G${g}</strong></td><td>${ts[0]?.flag||''} ${ts[0]?.name||''}</td><td>${ts[1]?.flag||''} ${ts[1]?.name||''}</td><td>${ts[2]?.flag||''} ${ts[2]?.name||''}</td></tr>`;}
+  ah+='</tbody></table>';
+  document.getElementById('groupAdvancePredictions').innerHTML=ah;
+  // Golden Boot
+  const gb=[{p:'Kylian Mbappe',t:'FRA',g:14,o:'+600',pr:0.14},{p:'Harry Kane',t:'ENG',g:12,o:'+700',pr:0.15},{p:'Erling Haaland',t:'NOR',g:2,o:'+1400',pr:0.07},{p:'Lionel Messi',t:'ARG',g:16,o:'+1200',pr:0.08},{p:'Mikel Oyarzabal',t:'ESP',g:0,o:'+1600',pr:0.07},{p:'Ousmane Dembele',t:'FRA',g:0,o:'+2000',pr:0.06},{p:'Jamal Musiala',t:'GER',g:2,o:'+1800',pr:0.05},{p:'Julian Alvarez',t:'ARG',g:1,o:'+2200',pr:0.04}];
+  let gh='<table><thead><tr><th>#</th><th>球员</th><th>球队</th><th>赔率</th><th>概率</th><th>已进球</th></tr></thead><tbody>';
+  gb.forEach((g,i)=>{const tm=TEAMS[g.t];gh+=`<tr><td>${i+1}</td><td><strong>${g.p}</strong></td><td>${tm?.flag||''} ${tm?.name||''}</td><td>${g.o}</td><td>${(g.pr*100).toFixed(0)}%</td><td>${g.g}⚽</td></tr>`;});
+  gh+='</tbody></table>';
+  document.getElementById('goldenBootPredictions').innerHTML=gh;
+}
+
+// ==================== INIT ====================
+function init(){
+  renderDailyPredictions();
+  renderGroups(); renderPowers(); renderMatches(); renderInjuries();
+  renderCoaches(); renderIChing(); renderPredictions();
+}
+document.addEventListener('DOMContentLoaded', init);
+
+// Keyboard shortcut to close modal
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAnalysis();});
+</script>
+</body>
+</html>
